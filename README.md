@@ -10,6 +10,8 @@ Juegos familiares para jugar en el mismo wifi, cada quien desde su celular. Te r
 
 **Gato DJ.** Cada quien busca a cualquier artista, suenan fragmentos de sus canciones en la pantalla principal y hay que reconocerlas, además de preguntas sobre sus discos. La compu necesita internet: usa Deezer y MusicBrainz, sin clave.
 
+**Cocina de gatos.** Dos equipos compiten por sacar sus pedidos. El pedido sale en tu celular, pero el botón lo tiene alguien de tu equipo: hay que gritarlo. Desde 4 personas; si son impares, cada ronda una persona distinta les hace travesuras a las dos cocinas.
+
 ## Jugar
 
 1. Instala [Node.js](https://nodejs.org) 18 o más nuevo.
