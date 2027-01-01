@@ -8,6 +8,8 @@ Juegos familiares para jugar en el mismo wifi, cada quien desde su celular. Te r
 
 **El mejor fan.** Cada quien elige a su artista favorito de la lista y contesta 5 preguntas sobre él. Gana quien acierte más. Hay 13 artistas con 25 preguntas cada uno, en `juegos/mejor-fan/artistas.js`.
 
+**Gato DJ.** Cada quien busca a cualquier artista, suenan fragmentos de sus canciones en la pantalla principal y hay que reconocerlas, además de preguntas sobre sus discos. La compu necesita internet: usa Deezer y MusicBrainz, sin clave.
+
 ## Jugar
 
 1. Instala [Node.js](https://nodejs.org) 18 o más nuevo.
