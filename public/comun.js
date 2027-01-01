@@ -47,6 +47,7 @@ export const lista = (xs) => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(
 let cargado = null;
 export async function juegoActivo(j, lado, hacerCtx) {
   if (cargado?.sesion === j?.sesion) return cargado?.ctrl;
+  cargado?.ctrl.termina?.();
   document.querySelector('#css-juego')?.remove();
   cargado = null;
   delete document.body.dataset.juego;

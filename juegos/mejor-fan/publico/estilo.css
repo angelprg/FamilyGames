@@ -1,0 +1,14 @@
+body[data-juego="mejor-fan"] .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: .7em; font-size: 1.35em; font-weight: 700; }
+body[data-juego="mejor-fan"] .opciones div { background: var(--papel); border-radius: 22px; padding: .6em .9em; line-height: 1.2; }
+body[data-juego="mejor-fan"] .opciones .bien { background: var(--tinta); color: var(--papel); }
+body[data-juego="mejor-fan"] .opciones .mal { background: none; box-shadow: inset 0 0 0 2px var(--tinta); }
+body[data-juego="mejor-fan"] .opciones small { background: var(--g); color: var(--tinta); border-radius: 99px; padding: .1em .7em; font-size: .65em; white-space: nowrap; }
+body[data-juego="mejor-fan"] .tiempo { height: 14px; border-radius: 99px; background: var(--papel); overflow: hidden; }
+body[data-juego="mejor-fan"] .tiempo i { display: block; height: 100%; background: var(--tinta); animation: mejor-fan-tiempo linear both; }
+body[data-juego="mejor-fan"] .ops small { opacity: .65; font-weight: 500; }
+body[data-juego="mejor-fan"] .tele .nube { align-items: center; }
+body[data-juego="mejor-fan"] .podio small { opacity: .7; font-weight: 500; }
+@keyframes mejor-fan-tiempo { from { width: 100%; } to { width: 0; } }
+/* El reloj es información, no adorno: sigue corriendo con movimiento reducido. */
+@media (prefers-reduced-motion: reduce) { body[data-juego="mejor-fan"] .tiempo i { animation: mejor-fan-tiempo linear both !important; } }
+@media (max-width: 800px) { body[data-juego="mejor-fan"] .opciones { grid-template-columns: 1fr; } }

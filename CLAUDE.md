@@ -34,7 +34,7 @@ Exporta `{ nombre, descripcion, minimo, gato, crear }`. `gato` es el índice 0 a
 
 ### `publico/celular.js` y `publico/pantalla.js` (cliente, módulos ES)
 
-`export default function crear(ctx)` regresa `{ pintar(vista) }`. Se crea de nuevo en cada partida, así que el estado local va dentro de la función. Se sirven en `/juegos/<id>/`.
+`export default function crear(ctx)` regresa `{ pintar(vista), termina() }`. `termina` es opcional y se llama al salir del juego (para audio o timers). Se crea de nuevo en cada partida, así que el estado local va dentro de la función. Se sirven en `/juegos/<id>/`.
 
 - Celular: `ctx = { app, pintar(html, color), aviso(msg), enviar, actualizar }`. `pintar(vista)` se llama cada segundo: no repintes si nada cambió, o borras lo que alguien escribe.
 - Pantalla: `ctx = { app, pie, boton, aviso, enviar, actualizar, animar(clave) }`. `pintar(vista)` se llama solo cuando algo cambió.
