@@ -23,7 +23,7 @@ export default function crear({ app, pintar, aviso, enviar, actualizar }) {
       return;
     }
     if (x.estado === 'resultados') {
-      pintar(`<h1 class="medio">¿Cuál es?</h1><div class="ops">${x.resultados.map((a) => `<button data-id="${a.id}">${esc(a.nombre)} <small>${esc(a.genero)}</small></button>`).join('')}</div>
+      pintar(`<h1 class="medio">¿Cuál es?</h1><div class="ops">${x.resultados.map((a) => `<button data-id="${a.id}">${esc(a.nombre)} <small>${esc(a.detalle)}</small></button>`).join('')}</div>
         <div class="fondo"><button class="liso" id="cambiar">Ninguno, buscar otra vez</button></div>`, 'azul');
       app.querySelectorAll('.ops button').forEach((b) => b.onclick = () => mandar('elegir', { id: Number(b.dataset.id) }));
       $('#cambiar').onclick = () => mandar('cambiar');

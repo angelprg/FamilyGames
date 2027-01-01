@@ -45,7 +45,7 @@ test('partida completa: gana el que más acierta, 5 preguntas por fan', async ()
 
 test('mismo artista para todos: no se repiten preguntas', async () => {
   for (let k = 0; k < 50; k++) {
-    const datos = await falsa.cargar(1);
+    const datos = await falsa.cargar({ id: 1 });
     const r = armar(['a', 'b', 'c'].map((id) => ({ id, artista: { id: 1, nombre: 'X' }, datos })));
     assert.equal(r.length, 15);
     assert.equal(new Set(r.map((x) => x.clave)).size, 15);
@@ -70,11 +70,20 @@ test('errores de búsqueda se muestran y se puede cancelar', async () => {
   assert.throws(() => g.accion(ps[0], 'elegir', { id: 1 }));
 });
 
-test('limpieza: quita recopilaciones, en vivo, sencillos y reediciones', () => {
-  const d = (collectionName, a, trackCount = 10) => ({ wrapperType: 'collection', artistId: 1, collectionName, trackCount, releaseDate: `${a}-01-10T00:00:00Z` });
-  const c = (trackName, collectionName, a) => ({ wrapperType: 'track', artistId: 1, trackName, collectionName, releaseDate: `${a}-01-10T00:00:00Z`, previewUrl: 'x' });
-  const r = limpiar(1, [c('Uno', 'Bueno', 2000), c('Uno (Live)', 'En Vivo', 2003), c('Dos', 'Viejo', 1980), c('Uno (Remastered)', 'Bueno (Deluxe)', 2000)],
-    [d('Bueno (Deluxe)', 2010), d('Bueno', 2000), d('Greatest Hits', 2005), d('En Vivo', 2003), d('Uno - Single', 2000, 1), d('Viejo', 2012)]);
-  assert.deepEqual(r.discos.map((x) => [x.titulo, x.anio]), [['Bueno', 2000]]);
-  assert.deepEqual(r.canciones.map((x) => x.titulo), ['Uno', 'Dos']);
+test('sin datos de discos igual salen 5 preguntas por fan', async () => {
+  const d = async (id) => ({ ...(await falsa.cargar({ id })), discos: [] });
+  const r = armar([{ id: 'a', artista: { id: 1, nombre: 'X' }, datos: await d(1) }, { id: 'b', artista: { id: 2, nombre: 'Y' }, datos: await d(2) }]);
+  assert.equal(r.length, 10);
+  assert.ok(!r.some((x) => /disco/.test(x.texto)));
+});
+
+test('limpieza: solo discos de estudio con su fecha original', () => {
+  const g = (title, a, ...sec) => ({ title, 'primary-type': 'Album', 'secondary-types': sec, 'first-release-date': a });
+  const p = (title, disco, artista = 1) => ({ id: 9, title, rank: 5, preview: 'x', artist: { id: artista }, album: { title: disco } });
+  const pistas = [p('Uno', 'Bueno (Deluxe)'), p('Uno (Live)', 'En Vivo'), p('Dos', 'Éxitos'), p('Ajena', 'Otro', 2)];
+  const grupos = [g('Bueno', '1976-10-11'), g('Viejo', '1980'), g('Éxitos', '1990', 'Compilation'), g('Sin fecha', '')];
+  const r = limpiar(1, pistas, [{ title: 'Bueno' }, { title: 'Viejo (Remastered)' }], grupos);
+  assert.deepEqual(r.discos.map((x) => [x.titulo, x.anio]), [['Bueno', 1976], ['Viejo', 1980]]);
+  assert.deepEqual(r.canciones.map((x) => [x.titulo, x.discos]), [['Uno', ['bueno']], ['Dos', []]]);
+  assert.deepEqual(limpiar(1, pistas, [{ title: 'Nada que ver' }], grupos).discos, [], 'otro artista con el mismo nombre');
 });

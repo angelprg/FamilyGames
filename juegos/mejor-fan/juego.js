@@ -64,7 +64,7 @@ class Partida {
     if (!artista || j.estado !== 'resultados') throw new ErrorJuego('Busca tu artista otra vez');
     j.artista = artista;
     this.enSegundoPlano(j, 'cargando', async () => {
-      const datos = await this.fuente.cargar(id);
+      const datos = await this.fuente.cargar(artista);
       return alcanza(datos) ? { estado: 'listo', datos } : { estado: 'nada', artista: null, error: `Hay muy pocas canciones de ${artista.nombre} en el catálogo. Elige otro` };
     });
   }
@@ -92,6 +92,8 @@ class Partida {
     clearTimeout(this.reloj);
     this.reloj = setTimeout(() => this.revelar(), SEGUNDOS * 1000);
     this.reloj.unref?.();
+    const r = this.ronda;
+    if (r.pista) this.fuente.audio(r.pista).then((url) => { r.audio = url; }, (e) => console.error('  Sin audio:', e.message));
   }
   get ronda() { return this.rondas[this.n]; }
 
@@ -134,9 +136,10 @@ class Partida {
     };
     if (this.fase === 'pregunta' || this.fase === 'revelar') {
       const r = this.ronda, fan = this.jugadores.get(r.fan);
-      v.ronda = { n: this.n, total: this.rondas.length, fan: r.fan, artista: fan.artista.nombre, texto: r.texto, opciones: r.opciones, conAudio: !!r.audio, contestaron: Object.keys(r.respuestas) };
+      v.ronda = { n: this.n, total: this.rondas.length, fan: r.fan, artista: fan.artista.nombre, texto: r.texto, opciones: r.opciones, conAudio: !!r.pista, contestaron: Object.keys(r.respuestas) };
       if (this.fase === 'revelar') Object.assign(v.ronda, { correcta: r.correcta, nota: r.nota || '', respuestas: Object.fromEntries(Object.entries(r.respuestas).map(([id, x]) => [id, x.opcion])) });
     }
+    if (this.fase === 'elegir') v.revisando = this.fans().filter((j) => j.datos.revisando).length;
     if (this.fase === 'revelar' || this.fase === 'final') v.tabla = this.tabla();
     if (this.fase === 'final') {
       const max = Math.max(...[...this.jugadores.values()].map((j) => j.extras));

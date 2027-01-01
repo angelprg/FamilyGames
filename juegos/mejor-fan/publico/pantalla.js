@@ -23,7 +23,7 @@ export default function crear({ app, pie, boton, aviso, enviar, actualizar, anim
     app.innerHTML = `<h1>El mejor fan</h1><h2>Elige a tu artista en el celular. Serán ${e.porJugador} preguntas para cada quien.</h2>
       <div class="nube">${e.jugadores.map((j) => j.listo ? ficha(j, `<small>${esc(j.artista)}</small>`) : ficha(j, '<small>eligiendo…</small>').replace('"ficha"', '"ficha falta"')).join('')}</div>`;
     const faltan = e.jugadores.length - listos;
-    pie.textContent = listos < e.minimo ? `Se necesitan al menos ${e.minimo} con artista. ${listos === 1 ? 'Va 1' : `Van ${listos}`}.` : faltan ? `${faltan > 1 ? 'Faltan' : 'Falta'} ${faltan} por elegir.` : 'Ya están todos.';
+    pie.textContent = listos < e.minimo ? `Se necesitan al menos ${e.minimo} con artista. ${listos === 1 ? 'Va 1' : `Van ${listos}`}.` : faltan ? `${faltan > 1 ? 'Faltan' : 'Falta'} ${faltan} por elegir.` : e.revisando ? 'Ya están todos. Sigo buscando discos: espera un poco para tener preguntas más variadas.' : 'Ya están todos.';
     boton.textContent = 'Empezar';
     boton.disabled = listos < e.minimo;
   }
@@ -34,7 +34,7 @@ export default function crear({ app, pie, boton, aviso, enviar, actualizar, anim
     color(COLORES[r.n % COLORES.length]);
     app.innerHTML = `${cabeza(r)}<div class="opciones">${r.opciones.map((o) => `<div>${esc(o)}</div>`).join('')}</div>
       <div class="tiempo"><i style="animation-duration:${r.segundos}s;animation-delay:-${pasado}s"></i></div>
-      <div class="nube">${r.audio ? '<button class="boton" id="tocar">Volver a tocar</button>' : ''}${r.contestaron.map((id) => ficha(buscar(e, id), '<small>ya contestó</small>')).join('')}</div>`;
+      <div class="nube">${r.conAudio ? '<button class="boton" id="tocar">Volver a tocar</button>' : ''}${r.contestaron.map((id) => ficha(buscar(e, id), '<small>ya contestó</small>')).join('')}</div>`;
     if ($('#tocar')) $('#tocar').onclick = tocar;
     pie.textContent = `Pregunta ${r.n + 1} de ${r.total}`;
     boton.textContent = 'Revelar ya';
