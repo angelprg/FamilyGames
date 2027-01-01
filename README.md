@@ -12,6 +12,8 @@ Juegos familiares para jugar en el mismo wifi, cada quien desde su celular. Te r
 
 **Cocina de gatos.** Dos equipos compiten por sacar sus pedidos. El pedido sale en tu celular, pero el botón lo tiene alguien de tu equipo: hay que gritarlo. Desde 4 personas; si son impares, cada ronda una persona distinta les hace travesuras a las dos cocinas.
 
+**Gato señalado.** Salen situaciones absurdas, incómodas o de miedo y todos votan quién de la familia haría eso. Gana a quien más señalen. Para mayores de 12 años; hay 300 situaciones en `juegos/gato-senalado/situaciones.js` (unas 25 partidas sin repetir). Recuerda las que ya salieron en `usadas.json`, dentro de esa carpeta; bórralo para empezar de cero.
+
 ## Jugar
 
 1. Instala [Node.js](https://nodejs.org) 18 o más nuevo.

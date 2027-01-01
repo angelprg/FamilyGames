@@ -1,0 +1,6 @@
+body[data-juego="gato-senalado"] .tiempo { height: 14px; border-radius: 99px; background: var(--papel); overflow: hidden; flex: none; }
+body[data-juego="gato-senalado"] .tiempo i { display: block; height: 100%; background: var(--tinta); animation: gato-senalado-tiempo linear both; }
+body[data-juego="gato-senalado"] .podio small { opacity: .75; font-weight: 500; }
+@keyframes gato-senalado-tiempo { from { width: 100%; } to { width: 0; } }
+/* El reloj es información, no adorno: sigue corriendo con movimiento reducido. */
+@media (prefers-reduced-motion: reduce) { body[data-juego="gato-senalado"] .tiempo i { animation: gato-senalado-tiempo linear both !important; } }
