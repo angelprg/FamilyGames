@@ -60,3 +60,11 @@ input[type=range]::-moz-range-thumb { width: 56px; height: 56px; border: 0; bord
 .titulos { display: grid; gap: 1vh; }
 @media (max-width: 800px) { .entrada, .final { grid-template-columns: 1fr; } .qr { width: min(70vw, 320px); } .barra { grid-template-columns: 6em 1fr; } .tele > footer { flex-wrap: wrap; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Base: menú de juegos y barra */
+.tele > header { display: flex; align-items: center; gap: 1.2em; } .tele > header span { margin-right: auto; } .tele > header .liso { padding: 0; }
+.juegos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19em), 1fr)); gap: 1em; }
+.juegos button { display: flex; align-items: center; gap: .9em; text-align: left; background: var(--tinta); color: var(--papel); border-radius: 28px; padding: 1em 1.2em; }
+.juegos button:disabled { background: none; color: inherit; box-shadow: inset 0 0 0 3px var(--tinta); cursor: default; }
+.juegos .gato { width: 3.4em; height: 3.4em; } .juegos button > span { display: grid; gap: .2em; line-height: 1.25; } .juegos b { font-size: 1.35em; font-weight: 800; }
+dialog { margin: auto; border: 0; border-radius: 32px; padding: 20px; background: var(--papel); text-align: center; } dialog::backdrop { background: #17120fb0; } dialog .qr { width: min(70vw, 62vh); }

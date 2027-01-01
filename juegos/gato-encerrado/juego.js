@@ -1,5 +1,5 @@
-// Reglas del juego, sin nada de red.
-const { randomUUID } = require('crypto');
+// Gato encerrado: cuestionario, rondas de "¿quién…?" y Wrapped.
+const { ErrorJuego, revolver, normal } = require('../../base/util');
 const BANCO = require('./preguntas');
 
 const MEZCLA = { escala: 4, opcion: 3, abierta: 3 }; // 10 preguntas por partida
@@ -8,15 +8,6 @@ const MIN_JUGADORES = 3;
 const PUNTOS_ACIERTO = 100;
 const PUNTOS_ENGANO = 25; // por cada persona que no te descubrió
 
-const revolver = (a) => {
-  a = [...a];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-};
-const normal = (s) => String(s).toLowerCase().normalize('NFD').replace(/[^a-z0-9ñ ]/g, '').replace(/\s+/g, ' ').trim() || String(s).trim();
 const agrupar = (ids, clave) => {
   const g = new Map();
   for (const id of ids) {
@@ -26,14 +17,11 @@ const agrupar = (ids, clave) => {
   }
   return [...g.values()];
 };
-class ErrorJuego extends Error {
-  constructor(msg, codigo = 400) { super(msg); this.codigo = codigo; }
-}
+const usadas = new Set(); // para no repetir preguntas mientras el servidor siga prendido
 
 class Juego {
   constructor() {
-    this.jugadores = new Map(); // id -> jugador
-    this.usadas = new Set();
+    this.jugadores = new Map(); // id -> { persona, respuestas, puntos }
     this.partida = 0;
     this.nueva();
   }
@@ -45,36 +33,27 @@ class Juego {
     this.n = 0;
     this.preguntas = revolver(Object.entries(MEZCLA).flatMap(([tipo, k]) => {
       const todas = BANCO.filter((p) => p.tipo === tipo);
-      let libres = todas.filter((p) => !this.usadas.has(p));
-      if (libres.length < k) { todas.forEach((p) => this.usadas.delete(p)); libres = todas; }
+      let libres = todas.filter((p) => !usadas.has(p));
+      if (libres.length < k) { todas.forEach((p) => usadas.delete(p)); libres = todas; }
       return revolver(libres).slice(0, k);
     }));
-    this.preguntas.forEach((p) => this.usadas.add(p));
+    this.preguntas.forEach((p) => usadas.add(p));
     for (const j of this.jugadores.values()) { j.respuestas = {}; j.puntos = 0; }
   }
 
-  porToken(token) { return [...this.jugadores.values()].find((j) => j.token === token); }
   listo(j) { return this.preguntas.every((_, i) => i in j.respuestas); }
   listos() { return [...this.jugadores.values()].filter((j) => this.listo(j)).map((j) => j.id); }
 
-  entrar(nombre, gato, soyYo) {
-    nombre = String(nombre || '').replace(/\s+/g, ' ').trim().slice(0, 16);
-    gato = Number.isInteger(gato) && gato >= 0 && gato < 12 ? gato : 0;
-    if (!nombre) throw new ErrorJuego('Escribe tu nombre');
-    const previo = [...this.jugadores.values()].find((j) => normal(j.nombre) === normal(nombre));
-    if (previo) {
-      if (!soyYo) throw new ErrorJuego(`Ya hay alguien que se llama ${previo.nombre}`, 409);
-      return previo;
-    }
-    const j = { id: randomUUID().slice(0, 8), token: randomUUID(), nombre, gato, respuestas: {}, puntos: 0 };
-    this.jugadores.set(j.id, j);
-    return j;
+  // ---------- Contrato con la base ----------
+  entra(persona) { this.jugadores.set(persona.id, { id: persona.id, persona, respuestas: {}, puntos: 0 }); }
+  accion(persona, tipo, d) {
+    const j = this.jugadores.get(persona.id);
+    if (tipo === 'responder') this.responder(j, d.i, d.valor);
+    else if (tipo === 'votar') this.votar(j, d.n, d.por);
   }
-
-  sacar(id) {
-    if (this.fase !== 'cuestionario') throw new ErrorJuego('Solo se puede antes de empezar');
-    this.jugadores.delete(id);
-  }
+  accionPantalla(tipo, d) { if (tipo === 'avanzar') this.avanzar(d.paso); }
+  vistaPantalla() { return this.vista(); }
+  vistaCelular(persona) { return this.vista(this.jugadores.get(persona.id)); }
 
   responder(j, i, valor) {
     const p = this.preguntas[i];
@@ -249,7 +228,7 @@ class Juego {
     const v = {
       partida: this.partida, fase: this.fase, paso: this.paso(), minimo: MIN_JUGADORES, totalPreguntas: this.preguntas.length,
       jugadores: [...this.jugadores.values()].map((j) => ({
-        id: j.id, nombre: j.nombre, gato: j.gato, puntos: j.puntos, hechas: Object.keys(j.respuestas).length, listo: this.listo(j),
+        id: j.id, nombre: j.persona.nombre, gato: j.persona.gato, puntos: j.puntos, hechas: Object.keys(j.respuestas).length, listo: this.listo(j),
       })),
     };
     if (yo) {
@@ -291,4 +270,11 @@ const TITULOS = {
   unico: ['🐈', 'Gato callejero', 'Tus gustos andan por su propia azotea.'],
 };
 
-module.exports = { Juego, ErrorJuego };
+module.exports = {
+  nombre: 'Gato encerrado',
+  descripcion: 'Contesten 10 preguntas sobre sus gustos y adivinen qué gato dijo qué.',
+  minimo: MIN_JUGADORES,
+  gato: 5,
+  crear: () => new Juego(),
+  Juego, // para las pruebas
+};

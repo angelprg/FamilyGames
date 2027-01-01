@@ -1,5 +1,5 @@
 // Gatitos dibujados en SVG. Cada uno: pelo, orejas por dentro, manchas, ojos y nariz.
-const GATOS = [
+export const GATOS = [
   { n: 'naranja', p: '#f2923c', o: '#ffc9a0', r: '#b9580f', e: '#2f7d4f' },
   { n: 'negro', p: '#2b2730', o: '#6b5f73', e: '#ffd23f', c: '#fff8ec', z: '#8f8199' },
   { n: 'blanco', p: '#fffdf8', o: '#ffb9c6', e: '#2f86d6' },
@@ -14,7 +14,7 @@ const GATOS = [
   { n: 'rosa', p: '#ff6fa3', o: '#ffd0e0', h: '#ffe8f0', e: '#2a6fb0' },
 ];
 // gesto: normal | feliz | triste | guino
-function gato(k, gesto = 'normal') {
+export function gato(k, gesto = 'normal') {
   const g = GATOS[k] || GATOS[0], t = '#17120f', linea = g.c || t;
   const borde = 'stroke="#17120f" stroke-width="2.5" stroke-linejoin="round"';
   const arco = (x, d) => `<path d="M${x - 9} ${d > 0 ? 54 : 60}q9 ${d > 0 ? 10 : -12} 18 0" fill="none" stroke="${g.p === '#2b2730' ? '#fff8ec' : t}" stroke-width="4" stroke-linecap="round"/>`;

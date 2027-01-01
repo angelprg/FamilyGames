@@ -1,36 +1,8 @@
-// En modo privado localStorage puede fallar; el juego sigue, solo no recuerda al recargar.
-const caja = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
-let token = caja.get('token');
+import { $, esc, COLORES, buscar, ficha, lugar } from '/comun.js';
+import { gato } from '/gatos.js';
+
+export default function crear({ app, pintar, aviso, enviar, actualizar }) {
 let e = null, antes = '', paso = null, partida = null;
-const app = $('#app');
-
-function pintar(html, c) {
-  app.innerHTML = html;
-  app.classList.remove('sube'); void app.offsetWidth; app.classList.add('sube');
-  color(c);
-  scrollTo(0, 0);
-}
-
-function pantallaEntrar() {
-  antes = 'entrar';
-  let mio = Math.floor(Math.random() * GATOS.length);
-  pintar(`<h1>Gato encerrado</h1><p>Contesta 10 preguntas sobre tus gustos. Luego, a adivinar qué gato dijo qué.</p>
-    <form style="display:contents"><input type="text" maxlength="16" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="off" required>
-    <div class="emojis">${GATOS.map((g, k) => `<button type="button" aria-label="Gato ${g.n}" class="${k === mio ? 'si' : ''}">${gato(k)}</button>`).join('')}</div>
-    <div class="fondo"><button class="boton">Entrar</button></div></form>`, '');
-  app.querySelectorAll('.emojis button').forEach((b, k) => b.onclick = () => {
-    app.querySelector('.emojis .si').classList.remove('si'); b.classList.add('si'); mio = k;
-  });
-  app.querySelector('form').onsubmit = async (ev) => {
-    ev.preventDefault();
-    const nombre = app.querySelector('input').value;
-    const entrar = async (soyYo) => { token = (await pedir('/api/entrar', { nombre, gato: mio, soyYo })).token; caja.set('token', token); aviso(''); consultar(); };
-    try { await entrar(false); } catch (err) {
-      if (err.codigo === 409 && confirm(`${err.message}. ¿Eres tú y quieres continuar donde te quedaste?\n\nSi no eres tú, cancela y usa otro nombre.`)) return entrar(true).catch((x) => aviso(x.message));
-      aviso(err.codigo ? err.message : 'No pude conectar con la compu');
-    }
-  };
-}
 
 function pantallaPregunta() {
   const i = paso, p = e.preguntas[i], previa = e.respuestas[i];
@@ -54,11 +26,11 @@ function pantallaPregunta() {
   sig.onclick = async () => {
     sig.disabled = true;
     try {
-      await pedir('/api/responder', { i, valor }, token);
+      await enviar('responder', { i, valor });
       aviso('');
       e.respuestas[i] = valor;
       paso = i + 1;
-      if (paso < e.preguntas.length) pantallaPregunta(); else { antes = ''; consultar(); }
+      if (paso < e.preguntas.length) pantallaPregunta(); else { antes = ''; actualizar(); }
     } catch (err) { aviso(err.codigo ? err.message : 'No se guardó. Revisa el wifi e intenta de nuevo'); sig.disabled = false; }
   };
 }
@@ -68,7 +40,7 @@ function pantallaEspera() {
   pintar(`<div class="gatote">${gato(buscar(e, e.yo).gato, 'feliz')}</div><h1>¡Listo!</h1><p>${faltan.length ? 'Todavía contestando:' : 'Ya están todos. Mira la pantalla principal.'}</p>
     <div class="nube">${faltan.map((j) => ficha(j, `<small>${j.hechas}/${e.totalPreguntas}</small>`)).join('')}</div>
     <div class="fondo"><button class="liso" id="cambiar">Cambiar mis respuestas</button></div>`, 'menta');
-  $('#cambiar').onclick = () => { paso = 0; pantallaPregunta(); };
+  $('#cambiar').onclick = () => { paso = 0; antes = 'preguntas'; pantallaPregunta(); };
 }
 
 function pantallaVotar() {
@@ -79,8 +51,8 @@ function pantallaVotar() {
   pintar(`${cabeza}<div class="ops gente">${ids.map((id) => { const j = buscar(e, id); return `<button data-id="${id}" aria-pressed="${id === r.miVoto}" class="${id === r.miVoto ? 'si' : ''}">${gato(j.gato)}${esc(j.nombre)}${id === e.yo ? ' (yo)' : ''}</button>`; }).join('')}</div>
     <p>${r.miVoto ? 'Voto guardado. Puedes cambiarlo mientras faltan los demás.' : 'Toca a quien creas.'}</p>`, c);
   app.querySelectorAll('.ops button').forEach((b) => b.onclick = async () => {
-    try { await pedir('/api/votar', { n: r.n, por: b.dataset.id }, token); aviso(''); } catch (err) { if (err.codigo !== 409) aviso('No se guardó tu voto, intenta otra vez'); }
-    consultar();
+    try { await enviar('votar', { n: r.n, por: b.dataset.id }); aviso(''); } catch (err) { if (err.codigo !== 409) aviso('No se guardó tu voto, intenta otra vez'); }
+    actualizar();
   });
 }
 
@@ -104,16 +76,8 @@ function pantallaFinal() {
     <div><dt>Lo que menos</dt><dd>${esc(w.odia.cosa)} (${w.odia.v})</dd></div></dl></div><p>Tómale captura y presúmela.</p>`, 'lila');
 }
 
-async function mirar() {
-  if (!token) { if (antes !== 'entrar') pantallaEntrar(); return; }
-  const usado = token;
-  let d;
-  try { d = await pedir('/api/yo', null, token); } catch (err) {
-    if (err.codigo !== 401) throw err;
-    if (usado === token) token = null;
-    return mirar();
-  }
-  e = d;
+function actualizarVista(vista) {
+  e = vista;
   if (partida !== e.partida) { partida = e.partida; paso = null; antes = ''; }
   if (e.fase === 'cuestionario') {
     if (paso === null) { const i = e.preguntas.findIndex((_, k) => !(k in e.respuestas)); paso = i < 0 ? e.preguntas.length : i; }
@@ -125,4 +89,5 @@ async function mirar() {
   antes = clave;
   ({ cuestionario: pantallaEspera, votar: pantallaVotar, revelar: pantallaRevelar, final: pantallaFinal })[e.fase]();
 }
-const consultar = vigilar(mirar);
+return { pintar: actualizarVista };
+}

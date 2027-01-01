@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gato encerrado · Pantalla</title><link rel="icon" href="data:,"><link rel="stylesheet" href="estilo.css"></head>
-<body><div class="tele"><main id="app"></main><footer><div id="pie"></div><button class="boton" id="sig"></button></footer></div>
+<title>Gatoteca · Pantalla</title><link rel="icon" href="data:,"><link rel="stylesheet" href="estilo.css"></head>
+<body><div class="tele"><header id="barra" hidden><b id="nombre"></b><span id="dir"></span><button class="liso" id="verqr">Ver QR</button><button class="liso" id="menu">Volver al menú</button></header><main id="app"></main><footer><div id="pie"></div><button class="boton" id="sig"></button></footer></div>
+<dialog id="dialogo"><div class="qr" id="qrchico"></div><button class="boton" id="cerrar">Cerrar</button></dialog>
 <div id="aviso" role="status" hidden></div>
-<script src="vendor/qrcode.js"></script><script src="gatos.js"></script><script src="comun.js"></script><script src="pantalla.js"></script></body></html>
+<script src="vendor/qrcode.js"></script><script type="module" src="pantalla.js"></script></body></html>

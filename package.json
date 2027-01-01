@@ -2,7 +2,11 @@
   "name": "familygames",
   "version": "1.0.0",
   "private": true,
-  "description": "Gato encerrado: juego familiar de gustos, para jugar en la misma red wifi",
-  "scripts": { "start": "node server.js", "test": "node --test" },
+  "description": "Gatoteca: juegos familiares para jugar en la misma red wifi",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js --plantilla",
+    "test": "node --test"
+  },
   "engines": { "node": ">=18" }
 }

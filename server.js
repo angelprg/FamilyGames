@@ -2,11 +2,13 @@ const http = require('http');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { Juego, ErrorJuego } = require('./juego');
+const { ErrorJuego } = require('./base/util');
+const { Sala } = require('./base/sala');
+const { cargar, CARPETA } = require('./base/catalogo');
 
-const juego = new Juego();
+const sala = new Sala(cargar({ conPlantilla: process.argv.includes('--plantilla') }));
 const PUBLICO = path.join(__dirname, 'public');
-const TIPOS = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' };
+const TIPOS = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg' };
 let puerto = Number(process.env.PORT) || 3000;
 
 // Primero las redes caseras típicas; al final los adaptadores virtuales.
@@ -28,23 +30,29 @@ const leer = (req) => new Promise((ok, mal) => {
 });
 
 async function api(req, ruta) {
-  const quien = () => {
-    const j = juego.porToken(req.headers['x-token']);
-    if (!j) throw new ErrorJuego('Vuelve a entrar', 401);
-    return j;
-  };
+  const quien = () => sala.porToken(req.headers['x-token']);
   if (req.method === 'GET') {
-    if (ruta === '/api/yo') return juego.vista(quien());
-    if (ruta === '/api/pantalla') return { ...juego.vista(), urls: direcciones() };
+    if (ruta === '/api/yo') return sala.vista(quien());
+    if (ruta === '/api/pantalla') return { ...sala.vista(), urls: direcciones() };
   } else if (req.method === 'POST') {
     const b = await leer(req);
-    if (ruta === '/api/entrar') return { token: juego.entrar(b.nombre, b.gato, b.soyYo).token };
-    if (ruta === '/api/responder') { juego.responder(quien(), b.i, b.valor); return {}; }
-    if (ruta === '/api/votar') { juego.votar(quien(), b.n, b.por); return {}; }
-    if (ruta === '/api/avanzar') { juego.avanzar(b.paso); return {}; }
-    if (ruta === '/api/sacar') { juego.sacar(b.id); return {}; }
+    if (ruta === '/api/entrar') return { token: sala.entrar(b.nombre, b.gato, b.soyYo).token };
+    if (ruta === '/api/perfil') { sala.editar(quien(), b.nombre, b.gato); return {}; }
+    if (ruta === '/api/accion') { sala.accion(b.sesion, quien(), b.tipo, b.datos); return {}; }
+    if (ruta === '/api/pantalla/accion') { sala.accion(b.sesion, null, b.tipo, b.datos); return {}; }
+    if (ruta === '/api/pantalla/elegir') { sala.elegir(b.id); return {}; }
+    if (ruta === '/api/pantalla/menu') { sala.menu(); return {}; }
+    if (ruta === '/api/pantalla/sacar') { sala.sacar(b.id); return {}; }
   }
   throw new ErrorJuego('No existe', 404);
+}
+
+// De cada juego solo se sirve su carpeta publico/: /juegos/<id>/x.js -> juegos/<id>/publico/x.js
+function archivoDe(ruta) {
+  const m = ruta.match(/^\/juegos\/(_?[a-z0-9-]+)\/(.+)$/);
+  const raiz = m ? path.join(CARPETA, m[1], 'publico') : PUBLICO;
+  const archivo = path.join(raiz, m ? m[2] : ruta === '/' ? 'celular.html' : ruta === '/pantalla' ? 'pantalla.html' : ruta);
+  return archivo.startsWith(raiz + path.sep) ? archivo : null;
 }
 
 const server = http.createServer(async (req, res) => {
@@ -59,8 +67,8 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(codigo, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
     return res.end(JSON.stringify(cuerpo));
   }
-  const archivo = path.join(PUBLICO, ruta === '/' ? 'jugar.html' : ruta === '/pantalla' ? 'pantalla.html' : path.normalize(ruta));
-  if (!archivo.startsWith(PUBLICO + path.sep)) { res.writeHead(404); return res.end(); }
+  const archivo = archivoDe(ruta);
+  if (!archivo) { res.writeHead(404); return res.end('No existe'); }
   fs.readFile(archivo, (err, datos) => {
     if (err) { res.writeHead(404); return res.end('No existe'); }
     const tipo = TIPOS[path.extname(archivo)] || 'application/octet-stream';
@@ -76,7 +84,7 @@ server.on('error', (e) => {
 });
 server.on('listening', () => {
   const urls = direcciones();
-  console.log(`\n  🐱 Gato encerrado\n\n  Pantalla principal (esta compu):  http://localhost:${puerto}/pantalla`);
+  console.log(`\n  🐱 Gatoteca\n\n  Pantalla principal (esta compu):  http://localhost:${puerto}/pantalla`);
   console.log(`  Celulares (mismo wifi):           ${urls[0] || 'no encontré una red, ¿estás en el wifi?'}`);
   if (urls.length > 1) console.log(`  Si esa no abre, prueba:           ${urls.slice(1).join('  ')}`);
   console.log('\n  Para cerrar: Ctrl + C\n');
