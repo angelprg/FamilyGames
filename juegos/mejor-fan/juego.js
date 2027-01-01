@@ -1,15 +1,30 @@
 // El mejor fan: cada quien elige su artista y contesta preguntas sobre él. Gana quien acierte más.
-const { ErrorJuego } = require('../../base/util');
-const musica = require('./musica');
-const { armar, alcanza, POR_JUGADOR } = require('./preguntas');
+const { ErrorJuego, revolver } = require('../../base/util');
+const ARTISTAS = require('./artistas');
 
 const MINIMO = 2;
-const SEGUNDOS = 25;
+const SEGUNDOS = 20;
+const POR_JUGADOR = 5;
+
+// Preguntas que ya salieron, para no repetir entre partidas mientras el servidor siga prendido.
+const usadas = new Set();
+function sacar(artista, yaEnEsta) {
+  const nuevas = artista.preguntas.filter((p) => !yaEnEsta.has(p));
+  let libres = nuevas.filter((p) => !usadas.has(p));
+  if (!libres.length) {
+    artista.preguntas.forEach((p) => usadas.delete(p));
+    libres = nuevas.length ? nuevas : artista.preguntas; // solo se repite con más de cinco fans del mismo artista
+  }
+  const p = revolver(libres)[0];
+  usadas.add(p);
+  yaEnEsta.add(p);
+  const opciones = revolver([p.buena, ...p.malas]);
+  return { texto: p.texto, opciones, correcta: opciones.indexOf(p.buena) };
+}
 
 class Partida {
-  constructor(fuente = musica) {
-    this.fuente = fuente;
-    this.jugadores = new Map(); // id -> { persona, estado, resultados, artista, datos, ... }
+  constructor() {
+    this.jugadores = new Map(); // id -> { persona, artista, aciertos, ... }
     this.fase = 'elegir'; // elegir -> pregunta <-> revelar -> final
     this.rondas = [];
     this.n = 0;
@@ -17,15 +32,13 @@ class Partida {
   }
 
   entra(persona) {
-    this.jugadores.set(persona.id, { id: persona.id, persona, estado: 'nada', resultados: [], artista: null, datos: null, error: '', pedido: 0, aciertos: 0, ms: 0, extras: 0 });
+    this.jugadores.set(persona.id, { id: persona.id, persona, artista: null, juega: false, aciertos: 0, ms: 0, extras: 0 });
   }
   termina() { clearTimeout(this.reloj); this.cerrada = true; }
 
   accion(persona, tipo, d) {
     const j = this.jugadores.get(persona.id);
-    if (tipo === 'buscar') return this.buscar(j, d.texto);
     if (tipo === 'elegir') return this.elegir(j, d.id);
-    if (tipo === 'cambiar') return this.cambiar(j);
     if (tipo === 'responder') return this.responder(j, d.n, d.opcion);
   }
   accionPantalla(tipo, d) {
@@ -38,49 +51,20 @@ class Partida {
   paso() { return `${this.vuelta}-${this.fase}-${this.n}`; }
 
   // ---------- Elegir artista ----------
-  // Las consultas tardan: se guarda el avance en `estado` y el celular lo ve en su siguiente vista.
-  enSegundoPlano(j, estado, tarea) {
-    const pedido = ++j.pedido;
-    Object.assign(j, { estado, error: '' });
-    tarea().then((r) => r, (e) => {
-      if (!(e instanceof ErrorJuego)) console.error(e);
-      return { estado: 'nada', error: e instanceof ErrorJuego ? e.message : 'Algo falló, intenta otra vez' };
-    }).then((r) => { if (j.pedido === pedido && this.fase === 'elegir') Object.assign(j, r); });
-  }
-  soloAlElegir() { if (this.fase !== 'elegir') throw new ErrorJuego('El juego ya empezó', 409); }
-  buscar(j, texto) {
-    this.soloAlElegir();
-    texto = String(texto ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
-    if (!texto) throw new ErrorJuego('Escribe un artista');
-    j.artista = j.datos = null;
-    this.enSegundoPlano(j, 'buscando', async () => {
-      const resultados = await this.fuente.buscar(texto);
-      return resultados.length ? { estado: 'resultados', resultados } : { estado: 'nada', error: `No encontré “${texto}”. Revisa cómo se escribe` };
-    });
-  }
   elegir(j, id) {
-    this.soloAlElegir();
-    const artista = j.resultados.find((a) => a.id === id);
-    if (!artista || j.estado !== 'resultados') throw new ErrorJuego('Busca tu artista otra vez');
-    j.artista = artista;
-    this.enSegundoPlano(j, 'cargando', async () => {
-      const datos = await this.fuente.cargar(artista);
-      return alcanza(datos) ? { estado: 'listo', datos } : { estado: 'nada', artista: null, error: `Hay muy pocas canciones de ${artista.nombre} en el catálogo. Elige otro` };
-    });
+    if (this.fase !== 'elegir') throw new ErrorJuego('El juego ya empezó', 409);
+    const artista = ARTISTAS[id];
+    if (!artista && id !== null) throw new ErrorJuego('Ese artista no está en la lista');
+    j.artista = artista || null; // null: quiere cambiar
   }
-  cambiar(j) {
-    this.soloAlElegir();
-    j.pedido++;
-    Object.assign(j, { estado: 'nada', artista: null, datos: null, error: '' });
-  }
-  fans() { return [...this.jugadores.values()].filter((j) => (this.fase === 'elegir' ? j.estado === 'listo' : j.juega)); }
+  fans() { return [...this.jugadores.values()].filter((j) => (this.fase === 'elegir' ? j.artista : j.juega)); }
 
   // ---------- Preguntas ----------
   empezar() {
     const fans = this.fans();
     if (fans.length < MINIMO) throw new ErrorJuego(`Se necesitan al menos ${MINIMO} con artista elegido`);
-    const rondas = armar(fans);
-    if (!rondas) throw new ErrorJuego('No me alcanzaron los datos de algún artista. Prueben con otro');
+    const rondas = [], yaEnEsta = new Set();
+    for (let k = 0; k < POR_JUGADOR; k++) for (const j of revolver(fans)) rondas.push({ fan: j.id, ...sacar(j.artista, yaEnEsta) });
     for (const j of this.jugadores.values()) Object.assign(j, { juega: fans.includes(j), aciertos: 0, ms: 0, extras: 0 });
     this.rondas = rondas;
     this.preguntar(0);
@@ -92,8 +76,6 @@ class Partida {
     clearTimeout(this.reloj);
     this.reloj = setTimeout(() => this.revelar(), SEGUNDOS * 1000);
     this.reloj.unref?.();
-    const r = this.ronda;
-    if (r.pista) this.fuente.audio(r.pista).then((url) => { r.audio = url; }, (e) => console.error('  Sin audio:', e.message));
   }
   get ronda() { return this.rondas[this.n]; }
 
@@ -132,14 +114,13 @@ class Partida {
   base() {
     const v = {
       fase: this.fase, paso: this.paso(), minimo: MINIMO, porJugador: POR_JUGADOR,
-      jugadores: [...this.jugadores.values()].map((j) => ({ id: j.id, nombre: j.persona.nombre, gato: j.persona.gato, listo: j.estado === 'listo', artista: j.artista?.nombre || '' })),
+      jugadores: [...this.jugadores.values()].map((j) => ({ id: j.id, nombre: j.persona.nombre, gato: j.persona.gato, listo: !!j.artista, artista: j.artista?.nombre || '' })),
     };
     if (this.fase === 'pregunta' || this.fase === 'revelar') {
       const r = this.ronda, fan = this.jugadores.get(r.fan);
-      v.ronda = { n: this.n, total: this.rondas.length, fan: r.fan, artista: fan.artista.nombre, texto: r.texto, opciones: r.opciones, conAudio: !!r.pista, contestaron: Object.keys(r.respuestas) };
-      if (this.fase === 'revelar') Object.assign(v.ronda, { correcta: r.correcta, nota: r.nota || '', respuestas: Object.fromEntries(Object.entries(r.respuestas).map(([id, x]) => [id, x.opcion])) });
+      v.ronda = { n: this.n, total: this.rondas.length, fan: r.fan, artista: fan.artista.nombre, texto: r.texto, opciones: r.opciones, contestaron: Object.keys(r.respuestas) };
+      if (this.fase === 'revelar') Object.assign(v.ronda, { correcta: r.correcta, respuestas: Object.fromEntries(Object.entries(r.respuestas).map(([id, x]) => [id, x.opcion])) });
     }
-    if (this.fase === 'elegir') v.revisando = this.fans().filter((j) => j.datos.revisando).length;
     if (this.fase === 'revelar' || this.fase === 'final') v.tabla = this.tabla();
     if (this.fase === 'final') {
       const max = Math.max(...[...this.jugadores.values()].map((j) => j.extras));
@@ -149,12 +130,12 @@ class Partida {
   }
   vistaPantalla() {
     const v = this.base();
-    if (v.ronda) Object.assign(v.ronda, { audio: this.ronda.audio || null, limite: this.ronda.limite, segundos: SEGUNDOS });
+    if (v.ronda) Object.assign(v.ronda, { limite: this.ronda.limite, segundos: SEGUNDOS });
     return v;
   }
   vistaCelular(persona) {
     const j = this.jugadores.get(persona.id), v = { ...this.base(), yo: j.id };
-    if (this.fase === 'elegir') v.eleccion = { estado: j.estado, resultados: j.estado === 'resultados' ? j.resultados : [], artista: j.artista?.nombre || '', error: j.error };
+    if (this.fase === 'elegir') Object.assign(v, { artistas: ARTISTAS.map(({ id, nombre }) => ({ id, nombre })), miArtista: j.artista?.nombre || '' });
     if (v.ronda) v.ronda.miRespuesta = this.ronda.respuestas[j.id]?.opcion ?? null;
     return v;
   }

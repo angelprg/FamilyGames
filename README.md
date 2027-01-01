@@ -6,7 +6,7 @@ Juegos familiares para jugar en el mismo wifi, cada quien desde su celular. Te r
 
 **Gato encerrado.** Cada quien contesta 10 preguntas en su celular y luego todos adivinan: ¿quién es más fan de…?, ¿quién dijo…? Al final, cada persona recibe su Wrapped.
 
-**El mejor fan.** Cada quien elige a su artista favorito y contesta 5 preguntas sobre él: canciones que suenan en la tele, discos, años. Gana quien acierte más. La compu necesita internet, porque los datos y el audio salen de Deezer y MusicBrainz, gratis y sin clave.
+**El mejor fan.** Cada quien elige a su artista favorito de la lista y contesta 5 preguntas sobre él. Gana quien acierte más. Hay 13 artistas con 25 preguntas cada uno, en `juegos/mejor-fan/artistas.js`.
 
 ## Jugar
 
