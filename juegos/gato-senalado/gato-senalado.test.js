@@ -8,7 +8,7 @@ const TEMAS = require('./situaciones');
 const { Memoria } = require('./memoria');
 
 const nueva = (n) => {
-  const g = new Partida(new Memoria()), ps = Array.from({ length: n }, (_, i) => ({ id: `j${i}`, token: 'secreto', nombre: `J${i}`, gato: i }));
+  const g = new Partida(new Memoria()), ps = Array.from({ length: n }, (_, i) => ({ id: `j${i}`, token: 'tok3n', nombre: `J${i}`, gato: i }));
   ps.forEach((p) => g.entra(p));
   return { g, ps };
 };
@@ -33,7 +33,7 @@ test('partida completa: 2 de cada tema, votos anónimos y gana a quien más señ
     votar(g, ps, [1, 0, 1, 1]);
     assert.equal(g.fase, 'votar');
     const v = JSON.stringify([g.vistaPantalla(), g.vistaCelular(ps[4])]);
-    assert.ok(!v.includes('"cuenta"') && !v.includes('secreto'));
+    assert.ok(!v.includes('"cuenta"') && !v.includes('tok3n'));
     votar(g, ps, [null, null, null, null, 2]);
     assert.equal(g.fase, 'revelar');
     assert.deepEqual(g.vistaPantalla().ronda.senalados, ['j1']);

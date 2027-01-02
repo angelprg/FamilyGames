@@ -1,0 +1,26 @@
+body[data-juego="olimpiadas-gatunas"] .tiempo { height: 14px; border-radius: 99px; background: var(--papel); overflow: hidden; flex: none; }
+body[data-juego="olimpiadas-gatunas"] .tiempo i { display: block; height: 100%; background: var(--tinta); animation: olimpiadas-gatunas-tiempo linear both; }
+body[data-juego="olimpiadas-gatunas"] .como { font-size: 24px; font-weight: 700; }
+body[data-juego="olimpiadas-gatunas"] .prueba { flex: 1; display: flex; flex-direction: column; gap: 14px; user-select: none; -webkit-user-select: none; touch-action: none; }
+body[data-juego="olimpiadas-gatunas"] .prueba > .num:only-child { margin: auto; font-size: 160px; font-weight: 800; }
+body[data-juego="olimpiadas-gatunas"] .prueba button { touch-action: none; -webkit-touch-callout: none; }
+body[data-juego="olimpiadas-gatunas"] .prueba input { touch-action: none; }
+body[data-juego="olimpiadas-gatunas"] .marca { font-size: 64px; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
+body[data-juego="olimpiadas-gatunas"] .info { font-size: 22px; text-align: center; font-weight: 700; }
+body[data-juego="olimpiadas-gatunas"] .campo { flex: 1; min-height: 240px; background: var(--papel); border-radius: 32px; font-size: 42px; font-weight: 800; }
+body[data-juego="olimpiadas-gatunas"] .campo.ya { background: #1f9d4d; color: #fff; }
+body[data-juego="olimpiadas-gatunas"] .toque { animation: olimpiadas-gatunas-toque .15s; }
+body[data-juego="olimpiadas-gatunas"] .rejilla { display: grid; gap: 8px; } body[data-juego="olimpiadas-gatunas"] .rejilla.dos { grid-template-columns: 1fr 1fr; } body[data-juego="olimpiadas-gatunas"] .rejilla.tres { grid-template-columns: repeat(3, 1fr); } body[data-juego="olimpiadas-gatunas"] .rejilla.cuatro { grid-template-columns: repeat(4, 1fr); }
+body[data-juego="olimpiadas-gatunas"] .rejilla button { background: var(--papel); border-radius: 18px; aspect-ratio: 1; padding: 0; font-size: 30px; font-weight: 800; display: grid; place-items: center; } body[data-juego="olimpiadas-gatunas"] .rejilla.tres button { font-size: 56px; border-radius: 50%; }
+body[data-juego="olimpiadas-gatunas"] .rejilla .gato { width: 78%; height: 78%; } body[data-juego="olimpiadas-gatunas"] .rejilla .prende { background: var(--tinta); transform: scale(1.04); } body[data-juego="olimpiadas-gatunas"] .rejilla .hecho { opacity: .2; }
+body[data-juego="olimpiadas-gatunas"] .rejilla.mal { opacity: .3; }
+body[data-juego="olimpiadas-gatunas"] .plato { position: relative; width: 100%; aspect-ratio: 1; background: var(--papel); border-radius: 50%; border-radius: 32px; } body[data-juego="olimpiadas-gatunas"] .plato i { position: absolute; width: 7%; height: 7%; border-radius: 50%; background: #7a4a22; }
+body[data-juego="olimpiadas-gatunas"] .flecha { font-size: 110px; line-height: 1.1; text-align: center; }
+body[data-juego="olimpiadas-gatunas"] .cruz { display: grid; grid-template: ". a ." 1fr "b . c" 1fr ". d ." 1fr / 1fr 1fr 1fr; gap: 6px; } body[data-juego="olimpiadas-gatunas"] .cruz button { background: var(--papel); border-radius: 20px; font-size: 38px; min-height: 84px; }
+body[data-juego="olimpiadas-gatunas"] .cruz .f0 { grid-area: a; } body[data-juego="olimpiadas-gatunas"] .cruz .f1 { grid-area: b; } body[data-juego="olimpiadas-gatunas"] .cruz .f2 { grid-area: c; } body[data-juego="olimpiadas-gatunas"] .cruz .f3 { grid-area: d; }
+body[data-juego="olimpiadas-gatunas"] .pista { position: relative; height: 90px; margin: 0 24px; } body[data-juego="olimpiadas-gatunas"] .pista::before { content: ""; position: absolute; inset: 60px -24px 14px; background: var(--papel); border-radius: 99px; } body[data-juego="olimpiadas-gatunas"] .pista i { position: absolute; left: calc(50% - 3px); top: 46px; width: 6px; height: 44px; background: var(--tinta); border-radius: 9px; } body[data-juego="olimpiadas-gatunas"] .pista span { position: absolute; top: 4px; font-size: 48px; line-height: 1; transform: translateX(-50%); }
+body[data-juego="olimpiadas-gatunas"] .podio small { opacity: .85; }
+@keyframes olimpiadas-gatunas-tiempo { from { width: 100%; } to { width: 0; } }
+/* El reloj es información, no adorno: sigue corriendo con movimiento reducido. */
+@media (prefers-reduced-motion: reduce) { body[data-juego="olimpiadas-gatunas"] .tiempo i { animation: olimpiadas-gatunas-tiempo linear both !important; } }
+@keyframes olimpiadas-gatunas-toque { 50% { transform: scale(.94); } }

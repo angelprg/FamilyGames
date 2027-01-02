@@ -14,6 +14,12 @@ Juegos familiares para jugar en el mismo wifi, cada quien desde su celular. Te r
 
 **Gato señalado.** Salen situaciones absurdas, incómodas o de miedo y todos votan quién de la familia haría eso. Gana a quien más señalen. Para mayores de 12 años; hay 300 situaciones en `juegos/gato-senalado/situaciones.js` (unas 25 partidas sin repetir). Recuerda las que ya salieron en `usadas.json`, dentro de esa carpeta; bórralo para empezar de cero.
 
+**Subasta a ciegas.** Salen cajas misteriosas y todos pujan en secreto. Cada vez, una persona sabe qué trae la caja y puede mentir. Gana la puja más alta que nadie repita. Desde 3 personas.
+
+**Olimpiadas gatunas.** Diez minijuegos de reflejos, memoria y puntería que corren en cada celular, iguales para todos, con medallero. Desde 2 personas.
+
+**¿Quién se comió el atún?** Un misterio para interrogarse en voz alta: cada celular trae pistas distintas y una persona miente. Cada caso se arma al azar y siempre se puede resolver. Desde 4 personas.
+
 ## Jugar
 
 1. Instala [Node.js](https://nodejs.org) 18 o más nuevo.
